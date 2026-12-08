@@ -1400,6 +1400,12 @@ export default function App() {
   );
 }
 
+function formatMalfunctionText(value) {
+  return String(value || "")
+    .replace(/\\btray\\s+lost\\b/gi, "Tray Lost")
+    .replace(/\\bemergency\\s+stop\\b/gi, "Emergency Stop");
+}
+
 function NotificationRow({ item, expanded = false, isAdmin = false, busy = false, onMarkRead, onDelete }) {
   const category = getNotificationCategory(item);
   const Icon = category === "batch_done" ? CheckCircle2
@@ -1413,8 +1419,14 @@ function NotificationRow({ item, expanded = false, isAdmin = false, busy = false
     : category === "batch_done" ? "success" : "info";
   const rawTitle = item.title || item.event || "Machine update";
   const rawMessage = item.message || item.description || item.details || "A machine event was recorded.";
-  const displayTitle = category === "no_molder" ? "No Tray" : rawTitle.replace(/molders?/gi, (word) => word.toLowerCase() === "molders" ? "trays" : "tray");
-  const displayMessage = rawMessage.replace(/molders?/gi, (word) => word.toLowerCase() === "molders" ? "trays" : "tray");
+  const replaceMolderTerm = (value) => value.replace(/molders?/gi, (word) => word.toLowerCase() === "molders" ? "trays" : "tray");
+  const normalizedTitle = replaceMolderTerm(rawTitle);
+  const normalizedMessage = replaceMolderTerm(rawMessage);
+  const displayTitle = category === "no_molder" ? "No Tray"
+    : category === "malfunction" ? formatMalfunctionText(normalizedTitle)
+      : normalizedTitle;
+  const displayMessage = category === "malfunction" ? formatMalfunctionText(normalizedMessage) : normalizedMessage;
+  const displayDetails = category === "malfunction" ? formatMalfunctionText(item.details || "") : item.details;
   return (
     <div className={"notification-row " + (!item.read ? "unread" : "") + (item.active === false ? " resolved" : "")}>
       <div className={"notification-icon " + tone}><Icon size={17} /></div>
@@ -1426,7 +1438,7 @@ function NotificationRow({ item, expanded = false, isAdmin = false, busy = false
           {item.active === false && <span className="notification-resolved-pill">Resolved</span>}
         </div>
         <p>{displayMessage}</p>
-        {expanded && item.details && item.message && <small>{item.details}</small>}
+        {expanded && item.details && item.message && <small>{displayDetails}</small>}
       </div>
       <time>{relativeTime(item.createdAt || item.timestamp)}</time>
       {expanded && isAdmin && <div className="notification-actions">
