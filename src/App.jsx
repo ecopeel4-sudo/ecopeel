@@ -1402,8 +1402,8 @@ export default function App() {
 
 function normalizeNotificationText(value) {
   return String(value || "")
-    .replace(/tray[\\s_-]+lost/gi, "Tray Lost")
-    .replace(/emergency[\\s_-]+stop/gi, "Emergency Stop");
+    .replace(/tray[\s_-]+lost/gi, "Tray Lost")
+    .replace(/emergency[\s_-]+stop/gi, "Emergency Stop");
 }
 
 function NotificationRow({ item, expanded = false, isAdmin = false, busy = false, onMarkRead, onDelete }) {
