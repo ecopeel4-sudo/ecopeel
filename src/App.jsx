@@ -1402,8 +1402,8 @@ export default function App() {
 
 function formatMalfunctionText(value) {
   return String(value || "")
-    .replace(/\\btray\\s+lost\\b/gi, "Tray Lost")
-    .replace(/\\bemergency\\s+stop\\b/gi, "Emergency Stop");
+    .replace(/tray[ ]+lost/gi, "Tray Lost")
+    .replace(/emergency[ ]+stop/gi, "Emergency Stop");
 }
 
 function NotificationRow({ item, expanded = false, isAdmin = false, busy = false, onMarkRead, onDelete }) {
