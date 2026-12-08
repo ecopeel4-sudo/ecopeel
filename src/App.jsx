@@ -1400,10 +1400,10 @@ export default function App() {
   );
 }
 
-function formatMalfunctionText(value) {
+function normalizeNotificationText(value) {
   return String(value || "")
-    .replace(/tray[ ]+lost/gi, "Tray Lost")
-    .replace(/emergency[ ]+stop/gi, "Emergency Stop");
+    .replace(/tray[\\s_-]+lost/gi, "Tray Lost")
+    .replace(/emergency[\\s_-]+stop/gi, "Emergency Stop");
 }
 
 function NotificationRow({ item, expanded = false, isAdmin = false, busy = false, onMarkRead, onDelete }) {
@@ -1420,13 +1420,11 @@ function NotificationRow({ item, expanded = false, isAdmin = false, busy = false
   const rawTitle = item.title || item.event || "Machine update";
   const rawMessage = item.message || item.description || item.details || "A machine event was recorded.";
   const replaceMolderTerm = (value) => value.replace(/molders?/gi, (word) => word.toLowerCase() === "molders" ? "trays" : "tray");
-  const normalizedTitle = replaceMolderTerm(rawTitle);
-  const normalizedMessage = replaceMolderTerm(rawMessage);
-  const displayTitle = category === "no_molder" ? "No Tray"
-    : category === "malfunction" ? formatMalfunctionText(normalizedTitle)
-      : normalizedTitle;
-  const displayMessage = category === "malfunction" ? formatMalfunctionText(normalizedMessage) : normalizedMessage;
-  const displayDetails = category === "malfunction" ? formatMalfunctionText(item.details || "") : item.details;
+  const normalizedTitle = normalizeNotificationText(replaceMolderTerm(rawTitle));
+  const normalizedMessage = normalizeNotificationText(replaceMolderTerm(rawMessage));
+  const displayTitle = category === "no_molder" ? "No Tray" : normalizedTitle;
+  const displayMessage = normalizedMessage;
+  const displayDetails = normalizeNotificationText(replaceMolderTerm(item.details || ""));
   return (
     <div className={"notification-row " + (!item.read ? "unread" : "") + (item.active === false ? " resolved" : "")}>
       <div className={"notification-icon " + tone}><Icon size={17} /></div>
